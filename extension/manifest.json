@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Tatkal Saathi",
+  "version": "1.0.0",
+  "description": "Fills your saved journey and passenger details into IRCTC's booking forms. You handle login, CAPTCHA, OTP and payment.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Edit saved trips" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.irctc.co.in/nget/*"],
+      "js": ["lib.js", "filler.js", "panel.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

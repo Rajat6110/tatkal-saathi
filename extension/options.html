@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Trips and passengers</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header>
+  <h1>Trips and passengers</h1>
+  <p>Changes save automatically and stay in this Chrome profile. <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noreferrer">Open IRCTC</a></p>
+</header>
+<main>
+  <section>
+    <div class="bar"><h2>Passengers</h2><button id="addPassenger">Add passenger</button></div>
+    <div id="passengers"></div>
+  </section>
+  <section>
+    <div class="bar"><h2>Trips</h2><button id="addTrip">Add trip</button></div>
+    <div id="trips"></div>
+  </section>
+  <p class="note">ID numbers are stored without encryption, so anyone who can use this Chrome profile can read them. Leave them blank if you share this computer. Never save your IRCTC password or payment details here.</p>
+</main>
+<script src="lib.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

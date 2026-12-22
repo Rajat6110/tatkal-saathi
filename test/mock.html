@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>Mock IRCTC</title>
+<style>body{font:15px sans-serif;margin:24px;max-width:800px}.row{border:1px solid #ccc;padding:8px;margin:8px 0}ul{border:1px solid;padding:4px}</style>
+<div id="app"></div>
+<script>
+// Stand-in for IRCTC's forms, imitating the PrimeNG behaviours the filler depends on.
+window.clicked = [];
+const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s);
+const STATIONS = ['NEW DELHI - NDLS (NEW DELHI)', 'DELHI - DLI (DELHI)', 'MUMBAI CENTRAL - MMCT (MUMBAI)', 'NDLS ROAD - NDR (X)'];
+function ac(id) {
+  const box = $('#' + id), input = $('input', box);
+  input.addEventListener('input', () => { $('ul', box)?.remove(); setTimeout(() => {
+    const ul = document.createElement('ul');
+    STATIONS.filter(s => s.includes(input.value.toUpperCase())).reverse().forEach(s => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = s;
+      li.onclick = () => { input.value = s; box.dataset.model = s; ul.remove(); }; ul.append(li); });
+    box.append(ul); }, 300); });
+}
+function dd(id, options) {
+  const el = $('#' + id);
+  $('.ui-dropdown', el).onclick = () => { const ul = document.createElement('ul');
+    options.forEach(o => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = o;
+      li.onclick = (e) => { e.stopPropagation(); $('.ui-dropdown-label', el).textContent = o; ul.remove(); }; ul.append(li); }); el.append(ul); };
+}
+function search() {
+  app.innerHTML = `<p-autocomplete id="origin" formcontrolname="origin"><input></p-autocomplete><p-autocomplete id="destination" formcontrolname="destination"><input></p-autocomplete>
+  <p-calendar id="jDate" formcontrolname="journeyDate"><input value="01/01/2026"></p-calendar>
+  <p-dropdown id="journeyClass" formcontrolname="journeyClass"><div class="ui-dropdown"><span class="ui-dropdown-label">All Classes</span></div></p-dropdown>
+  <p-dropdown id="journeyQuota" formcontrolname="journeyQuota"><div class="ui-dropdown"><span class="ui-dropdown-label">GENERAL</span></div></p-dropdown>
+  <button onclick="clicked.push('search')">Search</button>`;
+  ac('origin'); ac('destination');
+  dd('journeyClass', ['All Classes', 'AC 3 Tier (3A)', 'Sleeper (SL)']); dd('journeyQuota', ['GENERAL', 'PREMIUM TATKAL', 'TATKAL']);
+  const c = $('#jDate'), i = $('input', c); let down = false;
+  i.addEventListener('keydown', () => down = true);
+  i.addEventListener('input', () => { if (down) c.dataset.model = i.value; down = false; });
+}
+function results() {
+  app.innerHTML = [['RAJDHANI', '12951'], ['DURONTO', '12952']].map(([n, no]) => `<app-train-avl-enq class="row" style="display:block"><div class="train-heading"><strong>${n} (${no})</strong></div>
+  <div class="pre-avl" onclick="clicked.push('class')">Sleeper (SL)</div><div class="pre-avl" onclick="clicked.push('class')">AC 3 Tier (3A)</div><button onclick="clicked.push('book')">Book Now</button></app-train-avl-enq>`).join('');
+}
+function psgn() { return `<app-passenger class="row" style="display:block"><p-autocomplete formcontrolname="passengerName"><input maxlength="16"></p-autocomplete><input formcontrolname="passengerAge" type="number">
+  <select formcontrolname="passengerGender"><option value="">Gender</option><option value="0: M">Male</option><option value="1: F">Female</option><option value="2: T">Transgender</option></select>
+  <select formcontrolname="passengerNationality"><option value="IN">India</option><option value="NP">Nepal</option></select>
+  <select formcontrolname="passengerBerthChoice"><option value="">No Preference</option><option value="LB">Lower</option><option value="SU">Side Upper</option></select>
+  <select formcontrolname="passengerCardType"><option value="">Select</option><option value="U">Unique ID / Aadhaar Card</option><option value="P">Passport</option></select><input formcontrolname="passengerCardNumber"></app-passenger>`; }
+function passengers() {
+  app.innerHTML = `<div id="list">${psgn()}</div><span class="prenext">+ Add Passenger</span><input id="mobileNumber" formcontrolname="mobileNumber">
+  <input type="checkbox" id="autoUpgradation" formcontrolname="autoUpgradationSelected" checked><input type="checkbox" id="confirmberths" formcontrolname="bookOnlyIfCnf">
+  <input type="radio" name="travelInsuranceOpted-0" value="true"><input type="radio" name="travelInsuranceOpted-0" value="false">
+  <input type="radio" name="paymentType" value="3"><input type="radio" name="paymentType" value="2"><button onclick="clicked.push('continue')">Continue</button>`;
+  $('.prenext').onclick = () => setTimeout(() => $('#list').insertAdjacentHTML('beforeend', psgn()), 100);
+}
+search();
+</script>
